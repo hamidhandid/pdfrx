@@ -40,3 +40,6 @@ build/
 /test/.tmp
 
 .claude/
+
+# FVM Version Cache
+.fvm/
