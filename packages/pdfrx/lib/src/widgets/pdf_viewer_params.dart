@@ -1416,10 +1416,17 @@ enum PdfViewerGeneralTapType {
 class PdfViewerBehaviorControlParams {
   const PdfViewerBehaviorControlParams({
     this.trailingPageLoadingDelay = const Duration(milliseconds: kIsWeb ? 200 : 100),
+    this.enableBackgroundPageLoading = true,
     this.enableLowResolutionPagePreview = true,
     this.pageImageCachingDelay = const Duration(milliseconds: kIsWeb ? 20 : 20),
     this.partialImageLoadingDelay = const Duration(milliseconds: kIsWeb ? 100 : 0),
   });
+
+  /// Whether to load all page handles in the background after the document opens.
+  ///
+  /// When false, only pages opened at load (see [useProgressiveLoading]) and pages
+  /// rendered on demand are loaded. Recommended for large documents.
+  final bool enableBackgroundPageLoading;
 
   /// How long to wait before loading the trailing pages after the initial page load.
   ///
@@ -1440,6 +1447,7 @@ class PdfViewerBehaviorControlParams {
     if (identical(this, other)) return true;
 
     return other is PdfViewerBehaviorControlParams &&
+        other.enableBackgroundPageLoading == enableBackgroundPageLoading &&
         other.trailingPageLoadingDelay == trailingPageLoadingDelay &&
         other.enableLowResolutionPagePreview == enableLowResolutionPagePreview &&
         other.pageImageCachingDelay == pageImageCachingDelay &&
@@ -1448,6 +1456,7 @@ class PdfViewerBehaviorControlParams {
 
   @override
   int get hashCode =>
+      enableBackgroundPageLoading.hashCode ^
       trailingPageLoadingDelay.hashCode ^
       enableLowResolutionPagePreview.hashCode ^
       pageImageCachingDelay.hashCode ^

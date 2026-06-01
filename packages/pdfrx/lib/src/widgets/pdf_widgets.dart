@@ -38,11 +38,17 @@ import '../../pdfrx.dart';
 /// ),
 /// ```
 class PdfDocumentViewBuilder extends StatefulWidget {
-  const PdfDocumentViewBuilder({required this.documentRef, required this.builder, super.key});
+  const PdfDocumentViewBuilder({
+    required this.documentRef,
+    required this.builder,
+    this.enableBackgroundPageLoading = true,
+    super.key,
+  });
 
   PdfDocumentViewBuilder.asset(
     String assetName, {
     required this.builder,
+    this.enableBackgroundPageLoading = true,
     super.key,
     PdfPasswordProvider? passwordProvider,
     bool firstAttemptByEmptyPassword = true,
@@ -59,11 +65,11 @@ class PdfDocumentViewBuilder extends StatefulWidget {
   PdfDocumentViewBuilder.file(
     String filePath, {
     required this.builder,
+    this.enableBackgroundPageLoading = true,
     super.key,
     PdfPasswordProvider? passwordProvider,
     bool firstAttemptByEmptyPassword = true,
     bool useProgressiveLoading = false,
-
     bool autoDispose = true,
   }) : documentRef = PdfDocumentRefFile(
          filePath,
@@ -76,6 +82,7 @@ class PdfDocumentViewBuilder extends StatefulWidget {
   PdfDocumentViewBuilder.uri(
     Uri uri, {
     required this.builder,
+    this.enableBackgroundPageLoading = true,
     super.key,
     PdfPasswordProvider? passwordProvider,
     bool firstAttemptByEmptyPassword = true,
@@ -100,6 +107,12 @@ class PdfDocumentViewBuilder extends StatefulWidget {
 
   /// A builder that builds a widget tree with the PDF document.
   final PdfDocumentViewBuilderFunction builder;
+
+  /// Whether to call [PdfDocument.loadPagesProgressively] when the document is ready.
+  ///
+  /// Set to false when another widget (e.g. [PdfViewer]) already owns the document
+  /// and pages are loaded on demand via [PdfPage.render].
+  final bool enableBackgroundPageLoading;
 
   @override
   State<PdfDocumentViewBuilder> createState() => _PdfDocumentViewBuilderState();
@@ -149,7 +162,9 @@ class _PdfDocumentViewBuilderState extends State<PdfDocumentViewBuilder> {
           setState(() {});
         }
       });
-      document?.loadPagesProgressively();
+      if (widget.enableBackgroundPageLoading) {
+        document?.loadPagesProgressively();
+      }
       setState(() {});
     }
   }

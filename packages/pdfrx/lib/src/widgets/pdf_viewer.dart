@@ -346,6 +346,9 @@ class _PdfViewerState extends State<PdfViewer>
   }
 
   Future<void> _loadDelayed() async {
+    if (!widget.params.behaviorControlParams.enableBackgroundPageLoading) {
+      return;
+    }
     // To make the page image loading more smooth, delay the loading of pages
     await Future.delayed(widget.params.behaviorControlParams.trailingPageLoadingDelay);
 
@@ -2211,7 +2214,6 @@ class _PdfViewerState extends State<PdfViewer>
             onEnter: (details) => _onSelectionHandleEnter(_TextSelectionPart.b, details),
             onExit: (details) => _onSelectionHandleExit(_TextSelectionPart.b, details),
             onHover: (details) => _onSelectionHandleHover(_TextSelectionPart.b, details),
-
             child: GestureDetector(
               onPanStart: (details) => _onSelectionHandlePanStart(_TextSelectionPart.b, details),
               onPanUpdate: (details) => _onSelectionHandlePanUpdate(_TextSelectionPart.b, details),
